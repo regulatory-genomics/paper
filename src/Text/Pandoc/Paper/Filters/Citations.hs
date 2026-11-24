@@ -110,7 +110,7 @@ processBlocks refFl cslData blks = do
     let refs = case M.lookup "refs" meta of
             Just (MetaBlocks bs) -> bs
             _ -> []
-    return (d, refs)
+    return (d, dropEmptyRefs refs)
   where
     addCitations doc = do
         let refIDs = collectRefs doc
@@ -133,6 +133,12 @@ processBlocks refFl cslData blks = do
                 refs <- getReferences (S.toList refIDs)
                 processCitations $ placeRefsInMeta "refs" doc <> refs
 
+
+-- | Drop the References header and empty refs div when citeproc
+-- produced no bibliography entries.
+dropEmptyRefs :: [Block] -> [Block]
+dropEmptyRefs [Header _ _ _, Div _ contents] | null contents = []
+dropEmptyRefs bs = bs
 
 -- | Put the references in the metadata using:
 -- $refAnchor: |
