@@ -428,6 +428,7 @@ $endif$
 \usepackage{array, booktabs}
 \usepackage{fontawesome5}
 \usepackage{float}
+\usepackage{placeins}
 $if(draft)$
 % One-column draft: figures are top floats so text fills the page below them
 \floatplacement{figure}{t}
@@ -558,6 +559,11 @@ $if(supplement)$
 \begingroup
 \setcounter{secnumdepth}{1}
 \setcounter{section}{0}
+% Keep supplement floats in the note where they are declared: flush pending
+% floats before each Supplementary Note heading. The redefinition is local to
+% this group, so main-text sections are not barriered.
+\let\fbsection\section
+\renewcommand{\section}{\FloatBarrier\fbsection}
 $supplement$
 $supp_refs$
 \endgroup

@@ -2,6 +2,14 @@
 
 ## Unreleased changes
 
+- Keep supplement floats in the section where they are declared in PDF output:
+  the LaTeX template now inserts a float barrier before every `Supplementary
+  Note` heading, so figures and tables declared in a supplement section are
+  flushed before the next note starts instead of drifting into it
+  (double-column floats included). Main-text figures are not barriered and may
+  float across section boundaries as usual. A supplement figure declared near
+  a note's end may appear on the page where the next note begins, directly
+  above its heading.
 - Add optional `abstract-title` metadata field: when set, the value is rendered
   as a heading above the abstract in PDF (LaTeX), HTML, and DOCX output. Some
   journals require an "Abstract" subtitle; e.g. `abstract-title: Abstract`.

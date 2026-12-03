@@ -258,6 +258,14 @@ When `--no-embed-fig` is not supplied, image paths are converted to absolute
 paths before writing. With `--no-embed-fig`, figures are moved to generated
 `Figures` and `Supplementary Figures` sections at the end of the document.
 
+In PDF output, figures declared in the supplementary material are kept within
+their section: pending floats are flushed before every `Supplementary Note`
+heading, so a supplement figure never drifts past the next note's heading. A
+figure declared near a note's end may appear on the page where the next note
+begins, directly above that heading. Main-text figures are not barriered and
+may float across section boundaries as usual in LaTeX. The same containment
+applies to supplement tables.
+
 ### Legend on the Next Page
 
 When a figure is too large to share a page with its caption, add the
