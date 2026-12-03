@@ -2,6 +2,12 @@
 
 ## Unreleased changes
 
+- Add optional `abstract-title` metadata field: when set, the value is rendered
+  as a heading above the abstract in PDF (LaTeX), HTML, and DOCX output. Some
+  journals require an "Abstract" subtitle; e.g. `abstract-title: Abstract`.
+  Pandoc's HTML and DOCX writers previously forced an "Abstract" title even
+  when the field was unset; the subtitle is now opt-in and absent by default,
+  and the HTML template no longer emits an empty abstract-title div.
 - Render bare URLs in Markdown as hyperlinks: the LaTeX reader now enables
   `autolink_bare_uris`, so URLs written as plain text (including those wrapped
   in parentheses) become clickable `\url{}` links that break at any character

@@ -499,7 +499,9 @@ $endif$
 
 $if(abstract)$
 %TC:break Abstract
-%the command above serves to have a word count for the abstract
+$if(abstract-title)$
+\noindent\textbf{$abstract-title$}\par\vspace{0.3em}
+$endif$
 \begin{abstract}
 $abstract$
 \end {abstract}

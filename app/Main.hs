@@ -10,6 +10,7 @@ import qualified Data.Aeson.KeyMap as KM
 import System.Exit (ExitCode (ExitFailure), exitWith)
 import Data.Char (isControl)
 import Text.Pandoc
+import Text.Pandoc.Builder (setMeta)
 import Text.Pandoc.SelfContained (makeSelfContained)
 import qualified Data.Text.IO as T
 import qualified Data.Text as T
@@ -155,6 +156,15 @@ defaultOutputStem meta = case lookupMeta "short-title" meta of
     Just title -> T.unpack (stringify title)
     _ -> "paper"
 
+-- | Pandoc's HTML and DOCX writers substitute a default `abstract-title`
+-- ("Abstract") when the metadata field is unset, which would force the
+-- abstract subtitle to render unconditionally. Blank the field so the
+-- subtitle stays opt-in via `abstract-title` in metadata.yaml.
+blankAbstractTitle :: Pandoc -> Pandoc
+blankAbstractTitle (Pandoc meta body) = case lookupMeta "abstract-title" meta of
+    Just _ -> Pandoc meta body
+    Nothing -> Pandoc (setMeta "abstract-title" ("" :: T.Text) meta) body
+
 describeProject :: FilePath -> IO ()
 describeProject project = do
     (Pandoc meta _, sources, supplements) <- runIOorExplode $ readYamlWithSources (project </> "metadata.yaml")
@@ -178,6 +188,7 @@ compileDocument BuildOpts{..} = runIOorExplode $ do
         citeproc (if _disable_cache then Nothing else Just _bib_cache) (Just cslNature) >>=
         absPath >>=
         (if _no_embed_fig then return . placeImagesAtEnd else return)
+    let doc' = blankAbstractTitle doc
     let filepath = outDir <> "/" <> maybe (defaultOutputStem meta) id _output_stem
     
     when _output_raw $ liftIO $ BL.writeFile (filepath <> ".raw") $ encodePretty doc
@@ -185,7 +196,7 @@ compileDocument BuildOpts{..} = runIOorExplode $ do
     latexTemplate <- case _latex_template of
         Just fl -> loadTemplate fl
         Nothing -> defaultLaTeXTemplate
-    filterLaTeX (addAuthors "latex" doc) >>=
+    filterLaTeX (addAuthors "latex" doc') >>=
         writeLaTeX def{writerTemplate=Just latexTemplate} >>=
         liftIO . T.writeFile (filepath <> ".tex")
 
@@ -198,12 +209,12 @@ compileDocument BuildOpts{..} = runIOorExplode $ do
             Nothing -> defaultHtmlTemplate
         let opts = def { writerTemplate=Just htmlTemplate }
         html <- if _self_contained
-            then writeHtml opts (addAuthors "html" doc) >>= makeSelfContained
-            else writeHtml opts (addAuthors "html" doc)
+            then writeHtml opts (addAuthors "html" doc') >>= makeSelfContained
+            else writeHtml opts (addAuthors "html" doc')
         liftIO $ T.writeFile (filepath <> ".html") html
 
     when _output_docx $
-        writeDocx' def{ writerReferenceDoc=_docx_template} (addAuthors "docx" doc) >>=
+        writeDocx' def{ writerReferenceDoc=_docx_template} (addAuthors "docx" doc') >>=
             liftIO . BL.writeFile (filepath <> ".docx")
   where
     outputDir = case _out_dir of

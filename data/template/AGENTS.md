@@ -92,6 +92,17 @@ of `A Paper Title` produces files named `A Paper Title.tex`,
 `A Paper Title.html`, or `A Paper Title.docx`. If it is absent, the stem is
 `paper`.
 
+When `abstract` is set, an optional `abstract-title` string is rendered as a
+heading above the abstract in PDF (LaTeX), HTML, and DOCX output. Some journals
+require an "Abstract" subtitle:
+
+```yaml
+abstract-title: Abstract
+```
+
+The field is unset by default, and any wording can be used (for example
+`Summary`).
+
 `paper build PROJECT_DIR --output-stem NAME` overrides the stem for all
 requested formats, including TeX. Supply a single filename stem, not a path.
 `paper describe PROJECT_DIR --json` describes the resolved, ordered source and

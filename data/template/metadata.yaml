@@ -55,6 +55,9 @@ link-citations: true
 watermark: DRAFT
 draft: true
 
+# Show a subtitle above the abstract, e.g. "Abstract" (some journals require this):
+# abstract-title: Abstract
+
 # Citation key aliases: cite mapped references with [@cite:key] in the text.
 citation-key:
   id1: doi:10.1038/s41592-023-02139-9
